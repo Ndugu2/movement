@@ -298,6 +298,62 @@ def test_nearest_point_to_tie_breaks(
     assert n_matches == 1
 
 
+@pytest.fixture
+def trajectory_with_nan() -> xr.DataArray:
+    """2D trajectory where frame 1 has a missing (NaN) position."""
+    return xr.DataArray(
+        np.array(
+            [
+                [2.0, 2.0],
+                [np.nan, np.nan],
+                [2.0, 2.0],
+                [2.0, 2.0],
+            ]
+        ),
+        dims=["time", "space"],
+        coords={"space": ["x", "y"]},
+    )
+
+
+def test_distance_to_nan_position_returns_nan(
+    unit_square, trajectory_with_nan
+):
+    """Regression test for #1222.
+
+    compute_distance_to must return NaN for frames with missing positions
+    instead of returning inf.
+    """
+    distances = unit_square.compute_distance_to(trajectory_with_nan)
+    assert np.isnan(distances.values[1]), "Expected NaN for missing frame"
+    assert not np.isnan(distances.values[0]), "Expected valid distance for non-NaN frame"
+
+
+def test_nearest_point_to_nan_position_returns_nan(
+    unit_square, trajectory_with_nan
+):
+    """Regression test for #1222.
+
+    compute_nearest_point_to must return NaN coordinates for frames with
+    missing positions instead of raising AttributeError.
+    """
+    nearest = unit_square.compute_nearest_point_to(trajectory_with_nan)
+    assert np.all(np.isnan(nearest.values[1])), "Expected NaN nearest point for missing frame"
+    assert not np.any(np.isnan(nearest.values[0])), "Expected valid nearest point for non-NaN frame"
+
+
+def test_approach_vector_nan_position_returns_nan(
+    unit_square, trajectory_with_nan
+):
+    """Regression test for #1222.
+
+    compute_approach_vector must return NaN vectors for frames with missing
+    positions instead of raising AttributeError.
+    """
+    vectors = unit_square.compute_approach_vector(trajectory_with_nan)
+    assert np.all(np.isnan(vectors.values[1])), "Expected NaN approach vector for missing frame"
+    assert not np.any(np.isnan(vectors.values[0])), "Expected valid approach vector for non-NaN frame"
+
+
 @pytest.mark.parametrize(
     ["region", "point", "other_fn_args", "expected_output"],
     [

@@ -303,9 +303,11 @@ class BaseRegionOfInterest[T: SupportedGeometry](ABC):
         -------
         float
             Euclidean distance from the ``point`` to the (closest point on the)
-            region.
+            region. Returns ``NaN`` if ``point`` contains any ``NaN`` values.
 
         """
+        if np.any(np.isnan(point)):
+            return np.nan
         region_to_consider = (
             self.region.boundary if boundary_only else self.region
         )
@@ -336,9 +338,12 @@ class BaseRegionOfInterest[T: SupportedGeometry](ABC):
         -------
         numpy.ndarray
             Coordinates of the point on ``self`` that is closest to
-            ``position``.
+            ``position``. Returns an array of ``NaN`` values with the same
+            length as ``position`` if ``position`` contains any ``NaN`` values.
 
         """
+        if np.any(np.isnan(position)):
+            return np.full(len(position), np.nan)
         region_to_consider = (
             self.region.boundary if boundary_only else self.region
         )
@@ -380,7 +385,9 @@ class BaseRegionOfInterest[T: SupportedGeometry](ABC):
         Returns
         -------
         numpy.ndarray
-            Approach vector from the point to the region.
+            Approach vector from the point to the region. Returns an array of
+            ``NaN`` values with the same length as ``point`` if ``point``
+            contains any ``NaN`` values.
 
         See Also
         --------
@@ -390,6 +397,8 @@ class BaseRegionOfInterest[T: SupportedGeometry](ABC):
             Relies on this method to compute the approach vector.
 
         """
+        if np.any(np.isnan(point)):
+            return np.full(len(point), np.nan)
         region_to_consider = (
             self.region.boundary if boundary_only else self.region
         )
